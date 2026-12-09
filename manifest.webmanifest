@@ -1,0 +1,11 @@
+{
+  "name": "庫房 POS 盤點系統",
+  "short_name": "庫房POS",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#172554",
+  "lang": "zh-TW",
+  "description": "庫房用品盤點、批次、歷史與備份工具"
+}
