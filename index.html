@@ -43,6 +43,8 @@ main{display:grid;grid-template-columns:210px minmax(0,1fr) 350px;gap:14px;paddi
 
 #cloudGate[hidden],#cloudLoginForm[hidden],#cloudLogoutBtn[hidden]{display:none!important}
  .facet-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:12px 4px 4px;font-size:13px;color:#526176}.sidebar #locations{max-height:42vh;overflow:auto}.sidebar .catbtn{padding:8px 10px}.sidebar .catbtn.active{background:#e7efff;color:#1747a6}@media(max-width:650px){.sidebar #locations{max-height:none;overflow-x:auto}.sidebar .cats{padding-bottom:4px}.sidebar .catbtn{gap:6px}}
+
+.view-switch{display:flex;gap:4px;flex-shrink:0}.view-switch button{border:1px solid var(--line);background:white;color:#42546a;padding:7px 10px;border-radius:8px;font-size:12px;cursor:pointer}.view-switch button[aria-pressed="true"]{background:#2563eb;color:white;border-color:#2563eb}.items-head{flex-wrap:wrap;gap:8px}.grid.list-view{grid-template-columns:minmax(0,1fr);gap:6px}.list-view .product{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,auto);gap:4px 12px;padding:10px 12px;align-items:center}.list-view .product .code,.list-view .product .name,.list-view .product .note{grid-column:1;overflow-wrap:anywhere}.list-view .product .bottom{grid-column:2;grid-row:1/span 3;display:flex;flex-direction:column;align-items:flex-end;gap:5px;border:0;padding:0;text-align:right}.list-view .product .name{font-size:14px}.list-view .product .qty-tag{font-size:14px}@media(max-width:650px){.list-view .product{grid-template-columns:minmax(0,1fr) minmax(80px,auto);padding:9px;gap:4px 8px}.list-view .product .bottom{font-size:11px}}
 </style><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#172554"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="庫房POS"><style>#saveStatus{font-size:12px;padding:6px 10px;border-radius:999px;background:#eff6ff;color:#1d4ed8;white-space:nowrap}#saveStatus.bad{background:#fef2f2;color:#b91c1c}</style></head><body>
 <div id="cloudGate" hidden style="position:fixed;inset:0;z-index:30;background:#eef2f6;display:grid;place-items:center;padding:18px">
  <div style="width:min(430px,100%);background:white;border:1px solid #dce3eb;border-radius:18px;padding:22px;box-shadow:0 12px 40px #14243a18">
@@ -67,7 +69,7 @@ main{display:grid;grid-template-columns:210px minmax(0,1fr) 350px;gap:14px;paddi
 <div class="panel stat"><div class="label">已完成盤點</div><strong id="done">0</strong></div>
 <div class="panel stat"><div class="label">盤點進度</div><strong id="percent">0%</strong><div class="progress"><span id="bar"></span></div></div>
 </div>
-<div class="panel"><div class="items-head"><strong id="listTitle">點選品項開始盤點</strong><span id="showing"></span></div><div class="grid" id="productGrid"></div></div>
+<div class="panel"><div class="items-head"><strong id="listTitle">點選品項開始盤點</strong><span id="showing"></span><div class="view-switch" role="group" aria-label="品項顯示方式"><button type="button" id="gridMode" aria-pressed="true">▦ 網格</button><button type="button" id="listMode" aria-pressed="false">☰ 條列</button></div></div><div class="grid" id="productGrid"></div></div>
 </section>
 <aside class="panel right">
 <div class="right-top"><h2>本次盤點明細</h2><span class="muted" id="cartCount">0 項</span></div>
@@ -199,6 +201,20 @@ document.getElementById('keypad').onclick=e=>{let b=e.target.closest('button');i
 document.getElementById('saveQty').onclick=()=>{try{let n=resolveQty();if(n===null||n<0){toast('請輸入有效數量');return;}state[currentId]={...(state[currentId]||{}),qty:n,done:true};persist();closeModal();renderAll();toast('已儲存盤點數量');}catch(err){toast(err.message);}};
 document.getElementById('cancelModal').onclick=closeModal;
 document.getElementById('modalBg').onclick=e=>{if(e.target.id==='modalBg')closeModal();};
+
+// Display preference is device-local and never included in cloud inventory snapshots.
+let productView='grid';
+try{if(window.localStorage.getItem('warehouse_pos_display_mode_v1')==='list')productView='list';}catch(e){}
+function setProductView(mode){
+ productView=mode==='list'?'list':'grid';
+ document.getElementById('productGrid').classList.toggle('list-view',productView==='list');
+ document.getElementById('gridMode').setAttribute('aria-pressed',String(productView==='grid'));
+ document.getElementById('listMode').setAttribute('aria-pressed',String(productView==='list'));
+ try{window.localStorage.setItem('warehouse_pos_display_mode_v1',productView);}catch(e){}
+}
+document.getElementById('gridMode').onclick=()=>setProductView('grid');
+document.getElementById('listMode').onclick=()=>setProductView('list');
+setProductView(productView);
 document.getElementById('search').oninput=renderProducts;
 document.getElementById('resetFacets').onclick=()=>{activeCat='全部';activeLoc='全部';renderCats();renderProducts();};
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;renderProducts();});
